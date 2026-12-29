@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTU Partner Finder</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="page-header">
+    <h1>HTU Partner Finder</h1>
+    <p>Post a project idea and find a teammate at HTU.</p>
+  </header>
+
+  <main class="layout">
+    <section class="post-section" aria-labelledby="post-heading">
+      <h2 id="post-heading">Post a Project</h2>
+      <form id="post-form">
+        <div class="field">
+          <label for="project-name">Project name</label>
+          <input id="project-name" name="name" type="text" required>
+        </div>
+
+        <div class="field">
+          <label for="role-needed">Role needed</label>
+          <select id="role-needed" name="role" required>
+            <option value="Frontend">Frontend</option>
+            <option value="Backend">Backend</option>
+            <option value="Design">Design</option>
+            <option value="Mobile">Mobile</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="project-idea">Idea</label>
+          <textarea id="project-idea" name="idea" rows="3" required></textarea>
+        </div>
+
+        <div class="field">
+          <label for="owner-name">Your name</label>
+          <input id="owner-name" name="owner" type="text" required>
+        </div>
+
+        <div class="field">
+          <label for="contact-info">Contact</label>
+          <input id="contact-info" name="contact" type="text" required>
+        </div>
+
+        <button type="submit">Post Project</button>
+      </form>
+    </section>
+
+    <section class="board-section" aria-labelledby="board-heading">
+      <h2 id="board-heading">Projects</h2>
+      <div id="role-filters" class="filters" role="group" aria-label="Filter by role needed">
+        <button type="button" data-role="All" aria-pressed="true">All</button>
+        <button type="button" data-role="Frontend" aria-pressed="false">Frontend</button>
+        <button type="button" data-role="Backend" aria-pressed="false">Backend</button>
+        <button type="button" data-role="Design" aria-pressed="false">Design</button>
+        <button type="button" data-role="Mobile" aria-pressed="false">Mobile</button>
+      </div>
+      <div id="project-list" class="project-list" aria-live="polite"></div>
+    </section>
+  </main>
+</body>
+</html>
