@@ -97,6 +97,11 @@ h3 {
   font-size: 1.5rem;
 }
 
+.post-status:not(:empty) {
+  margin-bottom: 1rem;
+  color: var(--leaf);
+}
+
 #post-form {
   display: grid;
   gap: 0.875rem;
@@ -149,6 +154,11 @@ h3 {
 
 #post-form button:hover {
   background: #d3f3c4;
+}
+
+#post-form button:disabled {
+  background: #8fb39a;
+  cursor: wait;
 }
 
 #post-form button:active {

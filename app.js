@@ -1,39 +1,79 @@
-const projects = [
-  {
-    name: "Campus Eats",
-    role: "Backend",
-    idea: "A campus app for students to check daily cafeteria menus and split group food orders.",
-    owner: "Lina",
-    contact: "lina.htu@example.com",
-  },
-  {
-    name: "Study Room Radar",
-    role: "Frontend",
-    idea: "A live board showing which library and building study rooms are currently open.",
-    owner: "Omar",
-    contact: "@omar.codes",
-  },
-  {
-    name: "Lab Gear Swap",
-    role: "Design",
-    idea: "A peer board where engineering students can lend or borrow microcontrollers and lab kits.",
-    owner: "Sara",
-    contact: "sara.design@example.com",
-  },
-  {
-    name: "HTU Ride Share",
-    role: "Mobile",
-    idea: "Carpool matching for HTU students commuting from the same neighborhood.",
-    owner: "Zaid",
-    contact: "079-555-0142",
-  },
-];
+const LISTINGS_URL = "https://ktbyxagfsjvpcillucid.supabase.co/rest/v1/listings";
+// Safe to publish. Never put the secret key here.
+const SUPABASE_KEY = "sb_publishable_4G5jO1Sdf1woxkJibNu6Jw_uocPHojW";
 
+let projects = [];
+let loadState = "loading"; // "loading", "ready" or "failed"
+let loadError = "";
 let activeRole = "All";
 
 const projectList = document.getElementById("project-list");
 const roleFilters = document.getElementById("role-filters");
 const postForm = document.getElementById("post-form");
+const postButton = postForm.querySelector("button[type=submit]");
+const postStatus = document.getElementById("post-status");
+
+async function requestListings(query, options = {}) {
+  let response;
+  try {
+    response = await fetch(LISTINGS_URL + query, {
+      ...options,
+      headers: { apikey: SUPABASE_KEY, ...options.headers },
+    });
+  } catch {
+    throw new Error("can't reach the database, check your connection");
+  }
+  if (!response.ok) {
+    const details = await response.json().catch(() => ({}));
+    throw new Error(details.message || `the database returned error ${response.status}`);
+  }
+  return response;
+}
+
+async function loadProjects() {
+  try {
+    const response = await requestListings(
+      "?select=project,role_needed,idea,name,contact&order=posted_at.desc,id.desc"
+    );
+    const rows = await response.json();
+    projects = rows.map((row) => ({
+      name: row.project,
+      role: row.role_needed,
+      idea: row.idea,
+      owner: row.name,
+      contact: row.contact,
+    }));
+    loadState = "ready";
+  } catch (error) {
+    console.error(error);
+    loadState = "failed";
+    loadError = error.message;
+  }
+  renderProjects();
+}
+
+async function saveProject(project) {
+  await requestListings("", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify({
+      project: project.name,
+      role_needed: project.role,
+      idea: project.idea,
+      name: project.owner,
+      contact: project.contact,
+    }),
+  });
+}
+
+function getEmptyMessage() {
+  if (loadState === "loading") return "Loading projects…";
+  if (loadState === "failed") {
+    return `Projects didn't load: ${loadError}. Refresh the page to try again.`;
+  }
+  if (activeRole === "All") return "No projects yet. Post the first one.";
+  return "No projects need this role yet.";
+}
 
 function createProjectCard(project) {
   const card = document.createElement("article");
@@ -68,7 +108,7 @@ function renderProjects() {
 
   if (visibleProjects.length === 0) {
     const emptyMessage = document.createElement("p");
-    emptyMessage.textContent = "No projects need this role yet.";
+    emptyMessage.textContent = getEmptyMessage();
     projectList.append(emptyMessage);
     return;
   }
@@ -94,7 +134,7 @@ roleFilters.addEventListener("click", (event) => {
   renderProjects();
 });
 
-postForm.addEventListener("submit", (event) => {
+postForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const formData = new FormData(postForm);
@@ -106,16 +146,36 @@ postForm.addEventListener("submit", (event) => {
 
   if (!name || !role || !idea || !owner || !contact) return;
 
-  projects.unshift({ name, role, idea, owner, contact });
+  const project = { name, role, idea, owner, contact };
+  postButton.disabled = true;
+  postStatus.textContent = "";
+
+  try {
+    await saveProject(project);
+  } catch (error) {
+    console.error(error);
+    postStatus.textContent = `Your project wasn't posted: ${error.message}. Try again.`;
+    return;
+  } finally {
+    postButton.disabled = false;
+  }
+
   postForm.reset();
+  postStatus.textContent = "Project posted.";
 
   if (activeRole !== "All" && activeRole !== role) {
     activeRole = "All";
     updateFilterButtons();
   }
 
-  renderProjects();
+  if (loadState === "ready") {
+    projects.unshift(project);
+    renderProjects();
+  } else {
+    await loadProjects();
+  }
 });
 
 updateFilterButtons();
 renderProjects();
+loadProjects();
