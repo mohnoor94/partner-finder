@@ -8,48 +8,50 @@
   <script src="app.js" defer></script>
 </head>
 <body>
-  <header class="page-header">
-    <h1>HTU Partner Finder</h1>
-    <p>Post a project idea and find a teammate at HTU.</p>
-  </header>
-
   <main class="layout">
-    <section class="post-section" aria-labelledby="post-heading">
-      <h2 id="post-heading">Post a Project</h2>
-      <form id="post-form">
-        <div class="field">
-          <label for="project-name">Project name</label>
-          <input id="project-name" name="name" type="text" required>
-        </div>
+    <div class="panel">
+      <header class="page-header">
+        <h1>HTU Partner Finder</h1>
+        <p>Find the teammate your project is missing before the deadline.</p>
+      </header>
 
-        <div class="field">
-          <label for="role-needed">Role needed</label>
-          <select id="role-needed" name="role" required>
-            <option value="Frontend">Frontend</option>
-            <option value="Backend">Backend</option>
-            <option value="Design">Design</option>
-            <option value="Mobile">Mobile</option>
-          </select>
-        </div>
+      <section class="post-section" aria-labelledby="post-heading">
+        <h2 id="post-heading">Post a Project</h2>
+        <form id="post-form">
+          <div class="field">
+            <label for="project-name">Project name</label>
+            <input id="project-name" name="name" type="text" required>
+          </div>
 
-        <div class="field">
-          <label for="project-idea">Idea</label>
-          <textarea id="project-idea" name="idea" rows="3" required></textarea>
-        </div>
+          <div class="field">
+            <label for="role-needed">Role needed</label>
+            <select id="role-needed" name="role" required>
+              <option value="Frontend">Frontend</option>
+              <option value="Backend">Backend</option>
+              <option value="Design">Design</option>
+              <option value="Mobile">Mobile</option>
+            </select>
+          </div>
 
-        <div class="field">
-          <label for="owner-name">Your name</label>
-          <input id="owner-name" name="owner" type="text" required>
-        </div>
+          <div class="field">
+            <label for="project-idea">Idea</label>
+            <textarea id="project-idea" name="idea" rows="3" required></textarea>
+          </div>
 
-        <div class="field">
-          <label for="contact-info">Contact</label>
-          <input id="contact-info" name="contact" type="text" required>
-        </div>
+          <div class="field">
+            <label for="owner-name">Your name</label>
+            <input id="owner-name" name="owner" type="text" required>
+          </div>
 
-        <button type="submit">Post Project</button>
-      </form>
-    </section>
+          <div class="field">
+            <label for="contact-info">Contact</label>
+            <input id="contact-info" name="contact" type="text" required>
+          </div>
+
+          <button type="submit">Post Project</button>
+        </form>
+      </section>
+    </div>
 
     <section class="board-section" aria-labelledby="board-heading">
       <h2 id="board-heading">Projects</h2>
